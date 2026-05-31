@@ -86,5 +86,6 @@ export function mostrarRanking() {
     const guardado = localStorage.getItem(CLAVE_RANKING);
     const ranking = guardado ? JSON.parse(guardado) : [];
     ranking.sort((a, b) => b.puntuacion - a.puntuacion);
+    console.log("🏆 RANKING DE JUGADORES (" + ranking.length + " registros):");
     console.table(ranking);
 }
