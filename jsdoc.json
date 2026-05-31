@@ -1,6 +1,6 @@
 {
   "source": {
-    "include": ["src"],
+    "include": ["script.js", "modules", "utils"],
     "includePattern": ".+\\.js$",
     "excludePattern": "(node_modules|out|docs)"
   },

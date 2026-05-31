@@ -10,7 +10,8 @@ import { guardarRanking, mostrarRanking } from "./utils/utils.js";
 const escena = document.getElementsByClassName("scene")[0];
 
 /**
- * @type {Jugador} jugador - Instancia del jugador principal del juego (se crea desde el formulario inicial).
+ * Instancia del jugador principal del juego (se crea desde el formulario inicial).
+ * @type {Jugador}
  */
 let jugador;
 
