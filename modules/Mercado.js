@@ -6,10 +6,15 @@
 import { Producto } from "./Producto.js";
 
 /**
- * @constant {Producto[]} mercado - Array que representa el mercado de productos disponibles.
+ * @constant {string} CLAVE_PRODUCTOS - Clave de LocalStorage donde se guardan los productos creados desde el formulario.
+ */
+const CLAVE_PRODUCTOS = "productos_angel";
+
+/**
+ * @constant {Producto[]} mercadoBase - Mercado por defecto que se usa si no hay productos guardados en LocalStorage.
  * Contiene instancias de la clase Producto con diferentes atributos como nombre, precio, rareza, tipo, bonos e imagen.
  */
-export const mercado = [
+const mercadoBase = [
     new Producto('Espada Oxidada', 20, 'comun', 'arma', { ataque: 1, defensa: 5 }, 'espada_oxidada.jpg'),
     new Producto('Capa Rasgada', 50, 'comun', 'armadura', { ataque: 3, defensa: 2 }, 'capa_rasgada.jpg'),
     new Producto('Botas Gastadas', 130, 'raro', 'accesorio', { ataque: 4, defensa: 3 }, 'botas_gastadas.jpg'),
@@ -19,6 +24,40 @@ export const mercado = [
     new Producto('Antorcha', 250, 'comun', 'armadura', { ataque: 2, defensa: 4 }, 'antorcha.jpg'),
     new Producto('Hacha de Godfrey', 250, 'comun', 'armadura', { ataque: 2, defensa: 4 }, 'hacha_godfrey.jpg'),
 ];
+
+/**
+ * Carga el mercado a partir de los productos guardados en LocalStorage (creados desde index2.html).
+ * Convierte cada objeto plano en una instancia de Producto para que el juego funcione con normalidad.
+ * Si no hay nada guardado, devuelve el mercado base por defecto.
+ *
+ * @function cargarMercado
+ * @returns {Producto[]} El array de productos que se mostrará en el mercado.
+ */
+function cargarMercado() {
+    const guardado = localStorage.getItem(CLAVE_PRODUCTOS);
+    if (!guardado) {
+        return mercadoBase;
+    }
+
+    const productosGuardados = JSON.parse(guardado);
+    if (productosGuardados.length === 0) {
+        return mercadoBase;
+    }
+
+    return productosGuardados.map(producto => new Producto(
+        producto.nombre,
+        Number(producto.precio),
+        producto.rareza,
+        producto.tipo,
+        { ataque: parseInt(producto.bonus) },
+        producto.imagen
+    ));
+}
+
+/**
+ * @constant {Producto[]} mercado - Array que representa el mercado de productos disponibles.
+ */
+export const mercado = cargarMercado();
 
 /**
  * Aplica un descuento a todos los artículos en el mercado que coincidan con una rareza específica.

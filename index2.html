@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear objeto - Tierra Intermedia</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+    <script src="./formulario.js" defer></script>
+</head>
+<body>
+    <h1>Crear nuevo objeto</h1>
+    <p>Rellena los datos para añadir un objeto al mercado del juego.</p>
+
+    <form id="formularioProducto">
+        <label for="nombre">Nombre</label>
+        <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            minlength="3"
+            pattern="[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+( [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)*"
+            title="Mínimo 3 letras, empieza por mayúscula y el resto en minúscula. Permite varias palabras. Ej: Espada Oxidada"
+            required>
+
+        <label for="precio">Precio</label>
+        <input
+            type="number"
+            id="precio"
+            name="precio"
+            min="1"
+            max="98"
+            step="1"
+            title="Solo números enteros positivos menores de 99"
+            required>
+
+        <label for="rareza">Rareza</label>
+        <select id="rareza" name="rareza" required>
+            <option value="comun">Común</option>
+            <option value="raro">Raro</option>
+            <option value="epico">Épico</option>
+        </select>
+
+        <label for="tipo">Tipo</label>
+        <select id="tipo" name="tipo" required>
+            <option value="armadura">Armadura</option>
+            <option value="arma">Arma</option>
+            <option value="consumible">Consumible</option>
+        </select>
+
+        <label for="bonus">Bonus</label>
+        <input
+            type="text"
+            id="bonus"
+            name="bonus"
+            pattern="\+[0-9]{1,3}"
+            title="Empieza por + seguido de 1 a 3 números. Ej: +12"
+            required>
+
+        <label for="imagen">Imagen</label>
+        <input type="file" id="imagen" name="imagen" accept="image/*">
+
+        <button type="submit">Guardar objeto</button>
+    </form>
+</body>
+</html>

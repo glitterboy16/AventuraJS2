@@ -3,11 +3,6 @@ import { Enemigo, Jefe } from "./modules/Enemigos.js";
 import { calcularNivel } from "./modules/Batalla.js";
 import { mostrarMercado, mostrarJugador, mostrarEnemigos, pelear, mostrarInventario } from "./modules/Escenas.js";
 
-// const nombre = document.getElementById("nombre");
-// const ataque = document.getElementById("ataque");
-// const defensa = document.getElementById("defensa");
-
-
 /**
  * @constant {HTMLElement} escena - El elemento DOM que representa la escena principal del juego.
  */
@@ -16,10 +11,6 @@ const escena = document.getElementsByClassName("scene")[0];
 /**
  * @constant {Jugador} jugador - Instancia del jugador principal del juego.
  */
-
-
-
-
 const jugador = new Jugador();
 
 mostrarJugador(escena, jugador);
