@@ -2,9 +2,109 @@
  * @module escenas
  */
 
-import { rarezaAleatoria, descuentoAleatorio, EUR } from '../utils/utils.js';
+import { rarezaAleatoria, descuentoAleatorio, EUR, regexNombreJugador, regexEntero } from '../utils/utils.js';
 import { aplicarDescuentoPorRareza, actualizarInventario } from "./Mercado.js";
 import { batalla } from "./Batalla.js";
+
+/**
+ * Muestra el formulario inicial para crear al jugador y valida los datos con expresiones regulares
+ * antes de permitir avanzar. Si todo es correcto, llama a la función de callback con los datos validados.
+ *
+ * @function mostrarFormularioJugador
+ * @param {HTMLElement} escena - El elemento HTML donde se renderizará el formulario.
+ * @param {function(string, number, number, number): void} alCrear - Callback que recibe nombre, ataque, defensa y vida válidos.
+ * @returns {void}
+ */
+export function mostrarFormularioJugador(escena, alCrear) {
+    const formulario = document.createElement("form");
+    formulario.classList.add("formulario-jugador");
+
+    const titulo = document.createElement("h2");
+    titulo.innerHTML = "Crea tu héroe";
+    formulario.appendChild(titulo);
+
+    /**
+     * Crea una etiqueta con su input y lo añade al formulario.
+     * @param {string} texto - Texto de la etiqueta.
+     * @param {string} tipo - Tipo del input.
+     * @param {string} valorInicial - Valor inicial del input.
+     * @returns {HTMLInputElement} El input creado.
+     */
+    function crearCampo(texto, tipo, valorInicial) {
+        const etiqueta = document.createElement("label");
+        etiqueta.innerHTML = texto;
+        const input = document.createElement("input");
+        input.type = tipo;
+        input.value = valorInicial;
+        etiqueta.appendChild(document.createElement("br"));
+        etiqueta.appendChild(input);
+        formulario.appendChild(etiqueta);
+        formulario.appendChild(document.createElement("br"));
+        return input;
+    }
+
+    const inputNombre = crearCampo("Nombre", "text", "");
+    const inputAtaque = crearCampo("Ataque", "number", "0");
+    const inputDefensa = crearCampo("Defensa", "number", "0");
+    const inputVida = crearCampo("Vida", "number", "100");
+
+    const parrafoError = document.createElement("p");
+    parrafoError.classList.add("error");
+    parrafoError.style.color = "red";
+
+    const boton = document.createElement("button");
+    boton.type = "submit";
+    boton.innerHTML = "Crear jugador";
+
+    formulario.appendChild(parrafoError);
+    formulario.appendChild(boton);
+
+    formulario.addEventListener("submit", (evento) => {
+        evento.preventDefault();
+
+        const nombre = inputNombre.value;
+        const ataqueTexto = inputAtaque.value.trim();
+        const defensaTexto = inputDefensa.value.trim();
+        const vidaTexto = inputVida.value.trim();
+
+        const errores = [];
+
+        if (!regexNombreJugador.test(nombre)) {
+            errores.push("Nombre: solo letras y espacios, empieza por mayúscula y máximo 20 caracteres.");
+        }
+        if (!regexEntero.test(ataqueTexto)) {
+            errores.push("Ataque: debe ser un número entero positivo.");
+        }
+        if (!regexEntero.test(defensaTexto)) {
+            errores.push("Defensa: debe ser un número entero positivo.");
+        }
+        if (!regexEntero.test(vidaTexto)) {
+            errores.push("Vida: debe ser un número entero positivo.");
+        }
+
+        if (errores.length === 0) {
+            const ataque = parseInt(ataqueTexto);
+            const defensa = parseInt(defensaTexto);
+            const vida = parseInt(vidaTexto);
+
+            if (vida < 100) {
+                errores.push("La vida no puede ser inferior a 100.");
+            }
+            if (ataque + defensa + vida > 110) {
+                errores.push("El total de ataque + defensa + vida no puede superar 110 (solo puedes repartir 10 puntos).");
+            }
+
+            if (errores.length === 0) {
+                alCrear(nombre, ataque, defensa, vida);
+                return;
+            }
+        }
+
+        parrafoError.innerHTML = errores.join("<br>");
+    });
+
+    escena.appendChild(formulario);
+}
 
 /**
  * Muestra la información del jugador en la escena, incluyendo su imagen, estadísticas e inventario.
@@ -65,13 +165,27 @@ export function mostrarMercado(escena, jugador) {
     contenedorEscena2.classList.add("scene-2-container");
 
     const divMercado = document.createElement("div");
- 
+
     divMercado.classList.add("mercado");
 
     const rarezaSeleccionada = rarezaAleatoria();
     const porcentajeDescuento = descuentoAleatorio();
     const mercadoConDescuentos = aplicarDescuentoPorRareza(rarezaSeleccionada, porcentajeDescuento);
 
+    // Indicador de dinero disponible que se actualiza al añadir o retirar productos de la cesta.
+    const divDinero = document.createElement("p");
+    divDinero.classList.add("dineroDisponible");
+
+    /**
+     * Refresca el texto del dinero disponible del jugador.
+     * @returns {void}
+     */
+    function actualizarDinero() {
+        divDinero.innerHTML = "<strong>Dinero disponible:</strong> " + jugador.dinero + " monedas";
+    }
+    actualizarDinero();
+
+    contenedorEscena2.appendChild(divDinero);
     contenedorEscena2.appendChild(divMercado);
 
     const inventario = document.createElement("div");
@@ -92,7 +206,6 @@ export function mostrarMercado(escena, jugador) {
 
         const divInfo = document.createElement("div");
         divInfo.classList.add("infoProducto");
-        divInfo.innerHTML = jugador.mostrarDinero();
 
         const imagen = document.createElement("img");
         imagen.src = "./imagenes/" + articulo.imagen;
@@ -135,6 +248,7 @@ export function mostrarMercado(escena, jugador) {
 
         botonComprar.addEventListener("click", () => {
             if (listaInventario.includes(articulo)) {
+                // Retirar de la cesta: se devuelve el dinero.
                 botonComprar.innerHTML = 'Añadir';
                 divArticulo.style.backgroundColor = "";
 
@@ -143,18 +257,29 @@ export function mostrarMercado(escena, jugador) {
 
                 const posJug = jugador.inventario.findIndex(p => p === articulo);
                 jugador.inventario.splice(posJug, 1);
+
+                jugador.dinero += articulo.precio;
             } else {
                 if (listaInventario.length >= 6) {
                     alert("Inventario repleto. No puedes añadir más artículos.");
                     return;
                 }
 
+                if (jugador.dinero < articulo.precio) {
+                    alert("No tienes suficiente dinero para añadir este producto.");
+                    return;
+                }
+
+                // Añadir a la cesta: se descuenta el dinero.
                 botonComprar.innerHTML = 'Añadido';
                 divArticulo.style.backgroundColor = "#d4fcd4";
                 listaInventario.push(articulo);
                 jugador.añadirProducto(articulo);
+
+                jugador.dinero -= articulo.precio;
             }
 
+            actualizarDinero();
             actualizarInventario(casillas, listaInventario);
         });
 

@@ -43,3 +43,48 @@ export function descuentoAleatorio() {
 export function mostrarArray(lista, funcionMostrar) {
     lista.forEach(item => console.log(funcionMostrar(item)));
 }
+
+/**
+ * @constant {RegExp} regexNombreJugador - Valida el nombre del jugador: solo letras y espacios,
+ * la primera letra en mayúscula y un máximo de 20 caracteres en total.
+ */
+export const regexNombreJugador = /^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ ]{0,19}$/;
+
+/**
+ * @constant {RegExp} regexEntero - Valida que un valor sea un número entero positivo (incluido el 0).
+ */
+export const regexEntero = /^\d+$/;
+
+/**
+ * @constant {string} CLAVE_RANKING - Clave de LocalStorage donde se guarda el ranking de jugadores.
+ */
+export const CLAVE_RANKING = "ranking_angel";
+
+/**
+ * Guarda un nuevo registro en el ranking del LocalStorage, sin perder los anteriores.
+ *
+ * @function guardarRanking
+ * @param {string} nombre - El nombre del jugador.
+ * @param {number} puntuacion - La puntuación total del jugador (puntos + monedas).
+ * @param {number} monedas - Las monedas totales del jugador.
+ * @returns {void}
+ */
+export function guardarRanking(nombre, puntuacion, monedas) {
+    const guardado = localStorage.getItem(CLAVE_RANKING);
+    const ranking = guardado ? JSON.parse(guardado) : [];
+    ranking.push({ nombre, puntuacion, monedas });
+    localStorage.setItem(CLAVE_RANKING, JSON.stringify(ranking));
+}
+
+/**
+ * Muestra por consola el ranking guardado en el LocalStorage, ordenado de mayor a menor puntuación.
+ *
+ * @function mostrarRanking
+ * @returns {void}
+ */
+export function mostrarRanking() {
+    const guardado = localStorage.getItem(CLAVE_RANKING);
+    const ranking = guardado ? JSON.parse(guardado) : [];
+    ranking.sort((a, b) => b.puntuacion - a.puntuacion);
+    console.table(ranking);
+}

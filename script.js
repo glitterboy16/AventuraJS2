@@ -1,7 +1,8 @@
 import { Jugador } from "./modules/Jugador.js";
-import { Enemigo, Jefe } from "./modules/Enemigos.js";  
+import { Enemigo, Jefe } from "./modules/Enemigos.js";
 import { calcularNivel } from "./modules/Batalla.js";
-import { mostrarMercado, mostrarJugador, mostrarEnemigos, pelear, mostrarInventario } from "./modules/Escenas.js";
+import { mostrarMercado, mostrarJugador, mostrarEnemigos, pelear, mostrarInventario, mostrarFormularioJugador } from "./modules/Escenas.js";
+import { guardarRanking, mostrarRanking } from "./utils/utils.js";
 
 /**
  * @constant {HTMLElement} escena - El elemento DOM que representa la escena principal del juego.
@@ -9,11 +10,9 @@ import { mostrarMercado, mostrarJugador, mostrarEnemigos, pelear, mostrarInventa
 const escena = document.getElementsByClassName("scene")[0];
 
 /**
- * @constant {Jugador} jugador - Instancia del jugador principal del juego.
+ * @type {Jugador} jugador - Instancia del jugador principal del juego (se crea desde el formulario inicial).
  */
-const jugador = new Jugador();
-
-mostrarJugador(escena, jugador);
+let jugador;
 
 /**
  * @constant {HTMLButtonElement} botonContinuarMercado - Botón para continuar al mercado.
@@ -22,8 +21,6 @@ const botonContinuarMercado = document.createElement("button");
 botonContinuarMercado.type = "button";
 botonContinuarMercado.id = "continuarMercado";
 botonContinuarMercado.innerHTML = "Continuar";
-
-escena.appendChild(botonContinuarMercado);
 
 /**
  * @constant {HTMLButtonElement} botonContinuarCompra - Botón para confirmar la compra en el mercado.
@@ -173,14 +170,30 @@ botonReinicio.id = "botonReload";
 botonReinicio.innerHTML = "Volver a empezar";
 
 /**
+ * @constant {HTMLButtonElement} botonRanking - Botón para mostrar el ranking por consola.
+ */
+const botonRanking = document.createElement("button");
+botonRanking.type = "button";
+botonRanking.id = "botonRanking";
+botonRanking.innerHTML = "Mostrar ranking";
+
+/**
  * Listener para la escena final de resultados.
- * Muestra puntos, nivel, inventario y botón de reinicio.
+ * A la puntuación se le suman las monedas restantes, se guarda el ranking en LocalStorage,
+ * y se muestran puntos, nivel, inventario y los botones de reinicio y ranking.
  * Si el nivel es "PRO", lanza animación de confetti.
  */
 botonPelea3.addEventListener("click", () => {
     escena.replaceChildren();
     const resultado = calcularNivel(jugador);
-    const textoPuntos = "<em>Puntos totales: </em> +" + jugador.puntos + " pts. " + "dinero ganado" + jugador.dinero;
+
+    // A la puntuación total se le suma el total de monedas restantes.
+    const puntuacionTotal = jugador.puntos + jugador.dinero;
+
+    // Se guarda el registro en el ranking del LocalStorage.
+    guardarRanking(jugador.nombre, puntuacionTotal, jugador.dinero);
+
+    const textoPuntos = "<em>Puntos totales (con monedas restantes): </em>" + puntuacionTotal + " pts. — Monedas: " + jugador.dinero;
     const textoResultado = jugador.nombre + " es " + resultado + " 🔥 ";
     const parrafo = document.createElement('p');
     const titulo = document.createElement('h2');
@@ -190,16 +203,25 @@ botonPelea3.addEventListener("click", () => {
     escena.appendChild(titulo);
     mostrarInventario(escena, jugador);
     escena.appendChild(botonReinicio);
+    escena.appendChild(botonRanking);
 
     // Animación de confetti solo si es "PRO" (usando canvas-confetti cargada vía CDN)
     if (resultado === "PRO") {
         confetti({
-            particleCount: 100,  
-            spread: 70,          
-            origin: { y: 0.6 },  
-            colors: ['#d4af37', '#e6e6e6', '#9a9a9a']  
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#d4af37', '#e6e6e6', '#9a9a9a']
         });
     }
+});
+
+/**
+ * Event listener para el botón de ranking.
+ * Muestra el ranking guardado en LocalStorage por la consola.
+ */
+botonRanking.addEventListener("click", () => {
+    mostrarRanking();
 });
 
 /**
@@ -208,4 +230,15 @@ botonPelea3.addEventListener("click", () => {
  */
 botonReinicio.addEventListener("click", () => {
     location.reload();
+});
+
+/**
+ * Primera escena del juego: formulario de creación del jugador.
+ * Cuando los datos son válidos, crea el jugador y muestra su pantalla con el botón para ir al mercado.
+ */
+mostrarFormularioJugador(escena, (nombre, ataque, defensa, vida) => {
+    jugador = new Jugador(nombre, ataque, defensa, vida);
+    escena.replaceChildren();
+    mostrarJugador(escena, jugador);
+    escena.appendChild(botonContinuarMercado);
 });

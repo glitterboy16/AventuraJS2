@@ -11,31 +11,39 @@
 export class Jugador {
     /** @property {string} nombre - El nombre del jugador. */
     nombre;
+    /** @property {number} ataque - El ataque base del jugador. */
+    ataque;
+    /** @property {number} defensa - La defensa base del jugador. */
+    defensa;
     /** @property {number} puntos - Los puntos de gracia acumulados por el jugador. */
     puntos;
     /** @property {Producto[]} inventario - Array de productos en el inventario del jugador. */
     inventario;
-    /** @property {number} saludMax - La salud máxima del jugador. */
+    /** @property {number} saludMax - La salud máxima (vida) del jugador. */
     saludMax;
     /** @property {number} salud - La salud actual del jugador. */
     salud;
+    /** @property {number} dinero - El dinero (monedas) disponible del jugador. */
     dinero;
 
     /**
      * Crea una nueva instancia de Jugador.
-     * 
+     *
      * @constructor
      * @param {string} nombre - El nombre del jugador.
+     * @param {number} [ataque=0] - El ataque base del jugador.
+     * @param {number} [defensa=0] - La defensa base del jugador.
+     * @param {number} [vida=100] - La vida inicial del jugador.
      */
-    constructor(nombre) {
+    constructor(nombre, ataque = 0, defensa = 0, vida = 100) {
         this.nombre = nombre;
+        this.ataque = ataque;
+        this.defensa = defensa;
         this.puntos = 0;
         this.inventario = [];
-        this.saludMax = 500;
-        this.salud = this.saludMax;
+        this.saludMax = vida;
+        this.salud = vida;
         this.dinero = 500;
-
-
     }
 
     /**
@@ -57,9 +65,9 @@ export class Jugador {
      * @returns {number} El daño total calculado.
      */
     get danoTotal() {
-        let total = 0;
+        let total = this.ataque;
         this.inventario.forEach(articulo => {
-            if (articulo.bonus.ataque > 0) {
+            if (articulo.bonus && articulo.bonus.ataque > 0) {
                 total += articulo.bonus.ataque;
             }
         });
@@ -73,9 +81,9 @@ export class Jugador {
      * @returns {number} La defensa total calculada.
      */
     get defensaTotal() {
-        let total = 0;
+        let total = this.defensa;
         this.inventario.forEach(articulo => {
-            if (articulo.bonus.defensa > 0) {
+            if (articulo.bonus && articulo.bonus.defensa > 0) {
                 total += articulo.bonus.defensa;
             }
         });
@@ -104,15 +112,4 @@ export class Jugador {
         `;
     }
 
-    mostrarDinero() {
-        return `
-        <strong>dinero:</strong> ${this.dinero}<br>
- 
-        `;
-    }
-
 }
-
-
-
-//  divEstadisticas.innerHTML = jugador.mostrarJugador();

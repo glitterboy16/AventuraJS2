@@ -3,7 +3,6 @@
  */
 
 import { Jefe } from "./Enemigos.js";
-import { Jugador } from "./Jugador.js";
 
 /**
  * Simula una batalla entre el jugador y un enemigo, actualizando la salud y puntos del jugador según el resultado.
@@ -37,13 +36,12 @@ export function batalla(jugador, enemigo) {
     if (saludJugador > 0 && saludEnemigo <= 0) {
         victoriaJugador = true;
         let basePuntos = 100 + enemigo.ataque;
-        let dineroGanadoE = 5;
-        jugador.dinero += dineroGanadoE;
-        
+
         if (enemigo instanceof Jefe) {
+            jugador.dinero += 10;
             puntosObtenidos = Math.round(basePuntos * enemigo.multiplicador);
-             
         } else {
+            jugador.dinero += 5;
             puntosObtenidos = basePuntos;
         }
         jugador.puntos += puntosObtenidos;
